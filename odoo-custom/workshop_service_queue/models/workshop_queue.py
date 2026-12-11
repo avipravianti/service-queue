@@ -250,6 +250,10 @@ class WorkshopQueueTicket(models.Model):
         compute="_compute_gate_pass_qr_image",
     )
     cancel_reason = fields.Char(string="Alasan Batal / Tutup", readonly=True)
+    is_admin_monitor = fields.Boolean(
+        string="Mode Monitoring Admin",
+        compute="_compute_is_admin_monitor",
+    )
 
     # Relasi Logs
     audit_log_ids = fields.One2many(
@@ -272,6 +276,17 @@ class WorkshopQueueTicket(models.Model):
         if branch:
             return branch.get_branch_today()
         return fields.Date.context_today(self)
+
+    def _compute_is_admin_monitor(self):
+        is_admin = self.env.user.has_group("workshop_service_queue.group_workshop_admin")
+        for rec in self:
+            rec.is_admin_monitor = is_admin
+
+    def _ensure_not_admin_monitor(self):
+        if self.env.user.has_group("workshop_service_queue.group_workshop_admin"):
+            raise UserError(
+                _("Mode Monitoring Admin hanya dapat melihat aktivitas SA (tidak dapat memproses panggilan SA).")
+            )
 
     @api.depends("queue_type")
     def _compute_priority_rank(self):
@@ -579,6 +594,7 @@ class WorkshopQueueTicket(models.Model):
         - Jika SA bertanda 'Khusus Booking', hanya mengambil antrian Booking
         - Edge Case E6: PostgreSQL FOR UPDATE SKIP LOCKED mencegah 2 SA mengambil tiket yang sama
         """
+        self._ensure_not_admin_monitor()
         sa = self._resolve_sa(sa_id=sa_id, branch_id=branch_id)
         branch = sa.branch_id
         today = branch.get_branch_today()
@@ -613,6 +629,7 @@ class WorkshopQueueTicket(models.Model):
         Edge Case E6: PostgreSQL FOR UPDATE NOWAIT mencegah race condition dua SA mengklik nomor sama.
         """
         self.ensure_one()
+        self._ensure_not_admin_monitor()
         sa = self._resolve_sa(sa_id=sa_id, branch_id=self.branch_id.id)
         self._validate_sa_booking_rule(sa)
 

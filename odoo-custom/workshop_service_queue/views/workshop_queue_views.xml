@@ -130,11 +130,13 @@
         <field name="arch" type="xml">
             <form string="Tiket Antrian Service Bengkel">
                 <header>
+                    <field name="is_admin_monitor" invisible="1"/>
                     <button name="action_call_ticket"
                             string="Panggil Antrian"
                             type="object"
                             class="btn-primary"
-                            attrs="{'invisible': [('state', 'not in', ('check_in', 'absent'))]}"/>
+                            groups="workshop_service_queue.group_workshop_sa"
+                            attrs="{'invisible': ['|', ('is_admin_monitor', '=', True), ('state', 'not in', ('check_in', 'absent'))]}"/>
                     <button name="action_recall"
                             string="Panggil Ulang"
                             type="object"
