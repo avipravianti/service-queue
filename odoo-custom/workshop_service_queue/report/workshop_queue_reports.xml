@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_queue_ticket" model="ir.actions.report">
+        <field name="name">Cetak Tiket Antrian</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_service_queue.report_queue_ticket_doc</field>
+        <field name="report_file">workshop_service_queue.report_queue_ticket_doc</field>
+        <field name="binding_model_id" ref="model_workshop_queue_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_gate_pass" model="ir.actions.report">
+        <field name="name">Cetak QR Gate Pass</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">workshop_service_queue.report_gate_pass_doc</field>
+        <field name="report_file">workshop_service_queue.report_gate_pass_doc</field>
+        <field name="binding_model_id" ref="model_workshop_queue_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_queue_ticket_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="text-align:center; padding:20px; border:2px solid #0f172a; border-radius:12px; max-width:360px; margin:0 auto;">
+                        <h3 style="margin-bottom:4px;"><t t-esc="o.branch_id.name"/></h3>
+                        <p style="font-size:12px; color:#555; margin-bottom:14px;">TIKET ANTRIAN SERVICE BENGKEL</p>
+                        <div style="padding:4px 12px; display:inline-block; background:#0f172a; color:#fff; border-radius:12px; font-weight:bold; font-size:13px;">
+                            <t t-if="o.queue_type == 'booking'">BOOKING (PRIORITAS)</t>
+                            <t t-else="">NON-BOOKING</t>
+                        </div>
+                        <div style="font-size:52px; font-weight:900; margin:12px 0;">
+                            <t t-esc="o.name"/>
+                        </div>
+                        <div style="font-size:18px; font-weight:bold; margin-bottom:10px;">
+                            <t t-esc="o.license_plate"/>
+                        </div>
+                        <p style="font-size:12px; color:#444;">
+                            Tanggal: <t t-esc="o.queue_date"/><br/>
+                            Check-In: <t t-esc="o.check_in_time"/>
+                        </p>
+                        <hr/>
+                        <p style="font-size:11px; color:#666;">
+                            Mohon menunggu di ruang tunggu dan perhatikan layar monitor TV.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_gate_pass_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="text-align:center; padding:20px; border:2px solid #059669; border-radius:12px; max-width:380px; margin:0 auto;">
+                        <h3 style="margin-bottom:4px;"><t t-esc="o.branch_id.name"/></h3>
+                        <p style="font-weight:bold; color:#059669; margin-bottom:10px;">QR GATE PASS - PEMBAYARAN LUNAS</p>
+                        <div style="font-size:36px; font-weight:900;"><t t-esc="o.name"/></div>
+                        <div style="font-size:18px; font-weight:bold; margin-bottom:12px;"><t t-esc="o.license_plate"/></div>
+                        <t t-if="o.gate_pass_token">
+                            <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=240&amp;height=240' % o.gate_pass_token"
+                                 style="width:200px; height:200px;"/>
+                            <div style="font-family:monospace; font-size:12px; margin-top:8px;">
+                                <t t-esc="o.gate_pass_token"/>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <p style="color:#dc2626; font-weight:bold;">QR Gate Pass belum diterbitkan (Belum Lunas).</p>
+                        </t>
+                        <hr/>
+                        <p style="font-size:11px; color:#444;">
+                            Customer: <t t-esc="o.customer_name or '-'"/> (<t t-esc="o.customer_type.upper()"/>)<br/>
+                            PKB: <t t-esc="o.current_pkb_number or '-'"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

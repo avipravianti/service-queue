@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="tv_display_page" name="Workshop Queue TV Display">
+        <t t-call="web.layout">
+            <t t-set="title">Monitor Antrian Service Bengkel</t>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <link rel="stylesheet" href="/workshop_service_queue/static/src/css/tv_display.css?v=5"/>
+            </t>
+            <div id="wsq-tv-root" class="wsq-tv-app" t-att-data-branch-id="branch.id if branch else ''">
+
+                <header class="wsq-tv-header">
+                    <div>
+                        <div class="wsq-tv-branch-name" id="tv-branch-name">
+                            <t t-esc="branch.name if branch else 'Bengkel Service'"/>
+                        </div>
+                        <div class="wsq-tv-subtitle">ANTRIAN SERVICE BENGKEL</div>
+                    </div>
+                    <div class="wsq-tv-header-right">
+                        <button type="button" id="btn-tv-audio" class="wsq-tv-btn">Aktifkan Suara</button>
+                        <button type="button" id="btn-tv-test-voice" class="wsq-tv-btn">Uji Suara</button>
+                        <div class="wsq-tv-clock-box">
+                            <div class="wsq-tv-clock" id="tv-clock">--:--:--</div>
+                            <div class="wsq-tv-date" id="tv-date">-</div>
+                        </div>
+                    </div>
+                </header>
+
+                <main class="wsq-tv-main">
+                    <!-- Kiri: panggilan terakhir, kasir, riwayat -->
+                    <section class="wsq-tv-left">
+                        <div class="wsq-hero-card" id="tv-hero-card">
+                            <div class="wsq-hero-badge" id="tv-hero-badge">SEDANG DIPANGGIL</div>
+                            <div class="wsq-voice-status" id="tv-voice-status" style="display:none;">MEMANGGIL...</div>
+                            <div class="wsq-hero-number" id="tv-hero-number">---</div>
+                            <div class="wsq-hero-plate" id="tv-hero-plate">-</div>
+                            <div class="wsq-hero-arrow">SILAKAN MENUJU</div>
+                            <div class="wsq-hero-target" id="tv-hero-target">-</div>
+                        </div>
+
+                        <div class="wsq-panel">
+                            <div class="wsq-panel-header wsq-text-cashier">
+                                <span>PANGGILAN KASIR</span>
+                                <span id="tv-cashier-count">0</span>
+                            </div>
+                            <div class="wsq-chip-list" id="tv-cashier-list"></div>
+                        </div>
+
+                        <div class="wsq-panel wsq-grow">
+                            <div class="wsq-panel-header"><span>PANGGILAN TERAKHIR</span></div>
+                            <div id="tv-history-list"></div>
+                        </div>
+                    </section>
+
+                    <!-- Kanan: Booking & Non-Booking -->
+                    <section class="wsq-tv-right">
+                        <div class="wsq-panel wsq-queue-panel wsq-booking">
+                            <div class="wsq-panel-header">
+                                <span class="wsq-panel-title">BOOKING</span>
+                                <span class="wsq-count-pill" id="tv-booking-count">0</span>
+                            </div>
+                            <div class="wsq-sub-label">Sedang Dipanggil</div>
+                            <div id="tv-booking-called"></div>
+                            <div class="wsq-sub-label">Menunggu</div>
+                            <div class="wsq-waiting-grid" id="tv-booking-waiting"></div>
+                        </div>
+
+                        <div class="wsq-panel wsq-queue-panel wsq-nonbooking">
+                            <div class="wsq-panel-header">
+                                <span class="wsq-panel-title">NON-BOOKING</span>
+                                <span class="wsq-count-pill" id="tv-nonbooking-count">0</span>
+                            </div>
+                            <div class="wsq-sub-label">Sedang Dipanggil</div>
+                            <div id="tv-nonbooking-called"></div>
+                            <div class="wsq-sub-label">Menunggu</div>
+                            <div class="wsq-waiting-grid" id="tv-nonbooking-waiting"></div>
+                        </div>
+                    </section>
+                </main>
+
+                <footer class="wsq-tv-footer">
+                    <span>Total Hari Ini: <strong id="tv-stat-total">0</strong></span>
+                    <span>Sedang Dilayani: <strong id="tv-stat-progress">0</strong></span>
+                </footer>
+            </div>
+            <script type="text/javascript" src="/workshop_service_queue/static/src/js/tv_display.js?v=5">/* tv */</script>
+        </t>
+    </template>
+</odoo>

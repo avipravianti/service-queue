@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search View -->
+    <record id="view_workshop_queue_ticket_search" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.search</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Cari Antrian Bengkel">
+                <field name="name"/>
+                <field name="license_plate"/>
+                <field name="customer_name"/>
+                <field name="sa_id"/>
+                <field name="reservation_no"/>
+                <field name="current_pkb_number"/>
+                <filter string="Hari Ini" name="today" domain="[('queue_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Booking (Prioritas)" name="booking" domain="[('queue_type', '=', 'booking')]"/>
+                <filter string="Non-Booking" name="non_booking" domain="[('queue_type', '=', 'non_booking')]"/>
+                <separator/>
+                <filter string="Menunggu / Check In" name="waiting" domain="[('state', '=', 'check_in')]"/>
+                <filter string="Dipanggil" name="called" domain="[('state', '=', 'called')]"/>
+                <filter string="Tidak Hadir" name="absent" domain="[('state', '=', 'absent')]"/>
+                <filter string="On Progress" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Finish (Selesai)" name="finish" domain="[('state', '=', 'finish')]"/>
+                <filter string="Gate Out" name="gate_out" domain="[('state', '=', 'gate_out')]"/>
+                <filter string="No Show" name="no_show" domain="[('state', '=', 'no_show')]"/>
+                <separator/>
+                <filter string="Customer Baru (E1)" name="new_customer" domain="[('is_new_customer', '=', True)]"/>
+                <filter string="Customer Fleet" name="fleet" domain="[('customer_type', '=', 'fleet')]"/>
+                <filter string="Belum Sync IDMS (E7)" name="idms_pending" domain="[('idms_sync_status', '!=', 'synced')]"/>
+                <group expand="0" string="Kelompokkan Berdasarkan">
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tipe Antrian" name="group_type" context="{'group_by': 'queue_type'}"/>
+                    <filter string="Service Advisor (SA)" name="group_sa" context="{'group_by': 'sa_id'}"/>
+                    <filter string="Cabang" name="group_branch" context="{'group_by': 'branch_id'}"/>
+                    <filter string="Tanggal Antrian" name="group_date" context="{'group_by': 'queue_date'}"/>
+                    <filter string="Tipe Customer" name="group_cust_type" context="{'group_by': 'customer_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Tree View -->
+    <record id="view_workshop_queue_ticket_tree" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.tree</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <tree string="Daftar Antrian Service Bengkel"
+                  decoration-warning="queue_type == 'booking' and state == 'check_in'"
+                  decoration-info="state in ('called', 'in_progress')"
+                  decoration-success="state in ('finish', 'gate_out')"
+                  decoration-danger="state in ('absent', 'no_show', 'cancelled')">
+                <field name="queue_date"/>
+                <field name="name" decoration-bf="1"/>
+                <field name="queue_type" widget="badge" decoration-warning="queue_type == 'booking'" decoration-info="queue_type == 'non_booking'"/>
+                <field name="license_plate" decoration-bf="1"/>
+                <field name="customer_name"/>
+                <field name="customer_type" widget="badge"/>
+                <field name="is_new_customer" optional="show"/>
+                <field name="sa_id"/>
+                <field name="counter_name"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'cancelled'"
+                       decoration-danger="state in ('absent', 'no_show')"
+                       decoration-warning="state == 'called'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-success="state in ('finish', 'gate_out')"/>
+                <field name="payment_status" widget="badge" decoration-success="payment_status == 'paid'" decoration-warning="payment_status == 'unpaid'"/>
+                <field name="idms_sync_status" widget="badge" optional="show" decoration-success="idms_sync_status == 'synced'" decoration-danger="idms_sync_status != 'synced'"/>
+                <field name="waiting_minutes" avg="Avg Tunggu" optional="show"/>
+                <field name="service_minutes" avg="Avg Layanan" optional="show"/>
+                <field name="check_in_time" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Kanban View -->
+    <record id="view_workshop_queue_ticket_kanban" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.kanban</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" records_draggable="false">
+                <field name="name"/>
+                <field name="queue_type"/>
+                <field name="license_plate"/>
+                <field name="customer_name"/>
+                <field name="customer_type"/>
+                <field name="is_new_customer"/>
+                <field name="sa_id"/>
+                <field name="counter_name"/>
+                <field name="state"/>
+                <field name="payment_status"/>
+                <field name="idms_sync_status"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong style="font-size:1.15rem;">
+                                    <field name="name"/>
+                                </strong>
+                                <span t-if="record.queue_type.raw_value == 'booking'" class="badge bg-warning text-dark">BOOKING</span>
+                                <span t-else="" class="badge bg-info text-dark">NON-BOOKING</span>
+                            </div>
+                            <div class="fw-bold text-primary mb-1">
+                                <field name="license_plate"/>
+                            </div>
+                            <div class="text-muted small mb-1">
+                                <field name="customer_name"/>
+                            </div>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                <span t-if="record.counter_name.raw_value" class="badge bg-secondary">
+                                    <field name="counter_name"/>
+                                </span>
+                                <span t-if="record.customer_type.raw_value == 'fleet'" class="badge bg-warning">FLEET</span>
+                                <span t-if="record.is_new_customer.raw_value" class="badge bg-danger">NEW CUST</span>
+                                <span t-if="record.payment_status.raw_value == 'paid'" class="badge bg-success">LUNAS</span>
+                                <span t-if="record.idms_sync_status.raw_value != 'synced'" class="badge bg-danger">IDMS PENDING</span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_workshop_queue_ticket_form" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.form</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Tiket Antrian Service Bengkel">
+                <header>
+                    <button name="action_call_ticket"
+                            string="Panggil Antrian"
+                            type="object"
+                            class="btn-primary"
+                            attrs="{'invisible': [('state', 'not in', ('check_in', 'absent'))]}"/>
+                    <button name="action_recall"
+                            string="Panggil Ulang"
+                            type="object"
+                            class="btn-warning"
+                            attrs="{'invisible': [('state', 'not in', ('called', 'absent'))]}"/>
+                    <button name="action_start_service"
+                            string="Mulai Layani"
+                            type="object"
+                            class="btn-success"
+                            attrs="{'invisible': [('state', 'not in', ('called', 'absent'))]}"/>
+                    <button name="action_mark_absent"
+                            string="Tidak Hadir"
+                            type="object"
+                            class="btn-outline-danger"
+                            attrs="{'invisible': [('state', '!=', 'called')]}"/>
+                    <button name="action_finish_service"
+                            string="Selesai (Finish)"
+                            type="object"
+                            class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'in_progress')]}"/>
+                    <button name="action_counter_call"
+                            string="Counter Call (Kasir)"
+                            type="object"
+                            class="btn-success"
+                            attrs="{'invisible': [('state', '!=', 'finish')]}"/>
+                    <button name="action_mark_paid"
+                            string="Tandai Lunas &amp; Terbitkan QR"
+                            type="object"
+                            class="btn-info"
+                            attrs="{'invisible': ['|', ('state', 'not in', ('in_progress', 'finish')), ('payment_status', '=', 'paid')]}"/>
+                    <button name="action_open_gate_pass"
+                            string="Tampilkan QR Gate Pass"
+                            type="object"
+                            class="btn-dark"
+                            attrs="{'invisible': [('gate_pass_token', '=', False)]}"/>
+                    <button name="action_open_transfer_wizard"
+                            string="Transfer SA"
+                            type="object"
+                            attrs="{'invisible': [('state', 'not in', ('called', 'absent', 'in_progress', 'finish'))]}"/>
+                    <button name="action_open_edit_plate_wizard"
+                            string="Edit Nopol (Audit)"
+                            type="object"
+                            attrs="{'invisible': [('state', '!=', 'check_in')]}"/>
+                    <button name="action_retry_idms_sync"
+                            string="Sinkron Ulang IDMS"
+                            type="object"
+                            class="btn-danger"
+                            attrs="{'invisible': [('idms_sync_status', '=', 'synced')]}"/>
+                    <button name="action_cancel"
+                            string="Batalkan"
+                            type="object"
+                            attrs="{'invisible': [('state', 'not in', ('check_in', 'called', 'absent'))]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="check_in,called,in_progress,finish,gate_out"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Customer Baru" bg_color="bg-warning" attrs="{'invisible': [('is_new_customer', '=', False)]}"/>
+                    <widget name="web_ribbon" title="Gate Out" bg_color="bg-success" attrs="{'invisible': [('state', '!=', 'gate_out')]}"/>
+                    <widget name="web_ribbon" title="No Show" bg_color="bg-danger" attrs="{'invisible': [('state', '!=', 'no_show')]}"/>
+                    <div class="oe_title">
+                        <span class="o_form_label">Nomor Antrian</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Informasi Antrian">
+                            <field name="branch_id" readonly="1"/>
+                            <field name="queue_date" readonly="1"/>
+                            <field name="queue_type" readonly="1"/>
+                            <field name="license_plate" readonly="1"/>
+                            <field name="sa_id" readonly="1"/>
+                            <field name="counter_name" readonly="1"/>
+                            <field name="recall_count"/>
+                            <field name="absent_count"/>
+                        </group>
+                        <group string="Status IDMS &amp; Pembayaran">
+                            <field name="idms_sync_status" readonly="1"/>
+                            <field name="idms_last_error" attrs="{'invisible': [('idms_last_error', '=', False)]}"/>
+                            <field name="reservation_no"/>
+                            <field name="scheduled_arrival"/>
+                            <field name="current_pkb_number"/>
+                            <field name="counter_called" readonly="1"/>
+                            <field name="payment_status" readonly="1"/>
+                            <field name="cancel_reason" attrs="{'invisible': [('cancel_reason', '=', False)]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Data Customer &amp; Kendaraan (Backend / IDMS)" name="vehicle_info">
+                            <group>
+                                <group string="Customer">
+                                    <field name="is_new_customer"/>
+                                    <field name="customer_type"/>
+                                    <field name="customer_name"/>
+                                    <field name="customer_phone"/>
+                                </group>
+                                <group string="Kendaraan &amp; Histori PKB IDMS">
+                                    <field name="vehicle_brand"/>
+                                    <field name="vehicle_model"/>
+                                    <field name="vehicle_year"/>
+                                    <field name="vehicle_color"/>
+                                    <field name="last_pkb_number"/>
+                                    <field name="last_pkb_date"/>
+                                </group>
+								<group string="Keluhan / Catatan Service">
+									<field name="service_notes" nolabel="1"/>
+                            	</group>
+                            </group>
+
+                        </page>
+
+                        <page string="KPI Waktu Layanan" name="kpi_times">
+                            <group>
+                                <group string="Timestamp">
+                                    <field name="check_in_time"/>
+                                    <field name="checked_in_by"/>
+                                    <field name="first_called_time"/>
+                                    <field name="last_called_time"/>
+                                    <field name="service_start_time"/>
+                                    <field name="service_end_time"/>
+                                    <field name="counter_call_time"/>
+                                    <field name="payment_paid_time"/>
+                                    <field name="gate_out_time"/>
+                                    <field name="checked_out_by"/>
+                                </group>
+                                <group string="Durasi KPI (Menit)">
+                                    <field name="call_wait_minutes"/>
+                                    <field name="waiting_minutes"/>
+                                    <field name="service_minutes"/>
+                                    <field name="total_duration_minutes"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="QR Gate Pass" name="qr_gate_pass">
+                            <group>
+                                <field name="gate_pass_token"/>
+                                <field name="gate_pass_qr_image" widget="image" options="{'size': [220, 220]}"/>
+                            </group>
+                        </page>
+
+                        <page string="Audit Log (E4 / E8)" name="audit_logs">
+                            <field name="audit_log_ids" readonly="1">
+                                <tree>
+                                    <field name="create_date" string="Waktu"/>
+                                    <field name="action_type"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="reason"/>
+                                    <field name="user_id"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Log Integrasi IDMS" name="idms_logs">
+                            <field name="idms_log_ids" readonly="1">
+                                <tree>
+                                    <field name="create_date" string="Waktu"/>
+                                    <field name="endpoint"/>
+                                    <field name="action_type"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="error_message"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Pivot View: Laporan KPI Waktu Tunggu & Layanan per SA -->
+    <record id="view_workshop_queue_ticket_pivot" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.pivot</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Laporan KPI Antrian per SA">
+                <field name="sa_id" type="row"/>
+                <field name="queue_type" type="col"/>
+                <field name="waiting_minutes" type="measure"/>
+                <field name="service_minutes" type="measure"/>
+                <field name="total_duration_minutes" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View: Laporan KPI -->
+    <record id="view_workshop_queue_ticket_graph" model="ir.ui.view">
+        <field name="name">workshop.queue.ticket.graph</field>
+        <field name="model">workshop.queue.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Grafik KPI Waktu Tunggu &amp; Layanan per SA" type="bar">
+                <field name="sa_id"/>
+                <field name="waiting_minutes" type="measure"/>
+                <field name="service_minutes" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Actions -->
+    <record id="action_workshop_sa_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard SA (Kontrol Antrian)</field>
+        <field name="tag">workshop_service_queue.sa_dashboard</field>
+    </record>
+
+    <record id="action_workshop_queue_today" model="ir.actions.act_window">
+        <field name="name">Antrian Hari Ini</field>
+        <field name="res_model">workshop.queue.ticket</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="context">{'search_default_today': 1}</field>
+    </record>
+
+    <record id="action_workshop_queue_all" model="ir.actions.act_window">
+        <field name="name">Semua Riwayat Antrian</field>
+        <field name="res_model">workshop.queue.ticket</field>
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <record id="action_workshop_queue_kpi_report" model="ir.actions.act_window">
+        <field name="name">Laporan KPI Waktu Tunggu &amp; Layanan per SA</field>
+        <field name="res_model">workshop.queue.ticket</field>
+        <field name="view_mode">pivot,graph,tree</field>
+        <field name="context">{'group_by': ['sa_id']}</field>
+    </record>
+
+    <!-- URL Action for Monitor TV -->
+    <record id="action_open_tv_display_url" model="ir.actions.act_url">
+        <field name="name">Monitor TV Antrian</field>
+        <field name="url">/workshop_queue/tv</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

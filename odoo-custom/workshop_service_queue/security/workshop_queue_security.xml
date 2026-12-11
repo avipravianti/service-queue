@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record id="module_category_workshop_queue" model="ir.module.category">
+            <field name="name">Workshop Service Queue</field>
+            <field name="description">Hak akses untuk Sistem Antrian Service Bengkel (Security, Service Advisor, Admin/Kepala Bengkel).</field>
+            <field name="sequence">50</field>
+        </record>
+
+        <record id="group_workshop_security" model="res.groups">
+            <field name="name">Security (Check-In &amp; Gate Out)</field>
+            <field name="category_id" ref="module_category_workshop_queue"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="group_workshop_sa" model="res.groups">
+            <field name="name">Service Advisor (SA)</field>
+            <field name="category_id" ref="module_category_workshop_queue"/>
+            <field name="implied_ids" eval="[(4, ref('group_workshop_security'))]"/>
+        </record>
+
+        <record id="group_workshop_admin" model="res.groups">
+            <field name="name">Admin / Kepala Bengkel</field>
+            <field name="category_id" ref="module_category_workshop_queue"/>
+            <field name="implied_ids" eval="[(4, ref('group_workshop_sa'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

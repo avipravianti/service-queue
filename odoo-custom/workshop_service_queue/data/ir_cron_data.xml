@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Cron E5 / Catatan #10: Auto No Show melewati jam tutup bengkel (default 17:00) -->
+        <record id="ir_cron_workshop_queue_auto_no_show" model="ir.cron">
+            <field name="name">Workshop Queue: Auto No Show Saat Jam Tutup Bengkel (E5)</field>
+            <field name="model_id" ref="model_workshop_queue_ticket"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_auto_no_show()</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Cron Step 12 & E9: Reset Harian Pukul 00:00 (tutup antrian sisa sebagai Batal / Tidak Terlayani) -->
+        <record id="ir_cron_workshop_queue_daily_reset" model="ir.cron">
+            <field name="name">Workshop Queue: Reset Harian &amp; Auto-Close Antrian Menunggu 00:00 (E9)</field>
+            <field name="model_id" ref="model_workshop_queue_ticket"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_daily_reset()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Cron E7: Retry Sinkronisasi IDMS Service Queue otomatis -->
+        <record id="ir_cron_workshop_queue_retry_idms" model="ir.cron">
+            <field name="name">Workshop Queue: Sinkron Ulang Otomatis IDMS Service Queue (E7)</field>
+            <field name="model_id" ref="model_workshop_queue_ticket"/>
+            <field name="state">code</field>
+            <field name="code">model.cron_retry_idms_sync()</field>
+            <field name="interval_number">5</field>
+            <field name="interval_type">minutes</field>
+            <field name="numbercall">-1</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

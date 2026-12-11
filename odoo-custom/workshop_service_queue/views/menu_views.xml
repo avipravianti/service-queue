@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root App Menu -->
+    <menuitem id="menu_workshop_queue_root"
+              name="Antrian Bengkel"
+              sequence="35"
+              groups="workshop_service_queue.group_workshop_security"/>
+
+    <!-- 1. Dashboard SA -->
+    <menuitem id="menu_workshop_sa_dashboard"
+              name="Dashboard SA"
+              parent="menu_workshop_queue_root"
+              action="action_workshop_sa_dashboard"
+              sequence="10"
+              groups="workshop_service_queue.group_workshop_sa"/>
+
+    <!-- 2. Operasional Antrian -->
+    <menuitem id="menu_workshop_ops"
+              name="Operasional"
+              parent="menu_workshop_queue_root"
+              sequence="20"
+              groups="workshop_service_queue.group_workshop_security"/>
+
+    <menuitem id="menu_workshop_queue_today"
+              name="Antrian Hari Ini"
+              parent="menu_workshop_ops"
+              action="action_workshop_queue_today"
+              sequence="10"/>
+
+    <menuitem id="menu_workshop_check_in_wizard"
+              name="Check-In Kendaraan"
+              parent="menu_workshop_ops"
+              action="action_workshop_check_in_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_workshop_gate_out_wizard"
+              name="Check Out / Gate Out"
+              parent="menu_workshop_ops"
+              action="action_workshop_gate_out_wizard"
+              sequence="30"/>
+
+    <menuitem id="menu_workshop_queue_all"
+              name="Semua Riwayat Antrian"
+              parent="menu_workshop_ops"
+              action="action_workshop_queue_all"
+              sequence="40"/>
+
+    <!-- 3. Monitor TV -->
+    <menuitem id="menu_workshop_tv_display"
+              name="Monitor TV"
+              parent="menu_workshop_queue_root"
+              action="action_open_tv_display_url"
+              sequence="30"
+              groups="workshop_service_queue.group_workshop_security"/>
+
+    <!-- 4. Laporan KPI -->
+    <menuitem id="menu_workshop_reports"
+              name="Laporan KPI"
+              parent="menu_workshop_queue_root"
+              sequence="40"
+              groups="workshop_service_queue.group_workshop_sa"/>
+
+    <menuitem id="menu_workshop_kpi_sa"
+              name="Waktu Tunggu &amp; Layanan per SA"
+              parent="menu_workshop_reports"
+              action="action_workshop_queue_kpi_report"
+              sequence="10"/>
+
+    <!-- 5. Integrasi IDMS (Mockup & Logs) -->
+    <menuitem id="menu_workshop_idms"
+              name="Integrasi IDMS"
+              parent="menu_workshop_queue_root"
+              sequence="50"
+              groups="workshop_service_queue.group_workshop_sa"/>
+
+    <menuitem id="menu_workshop_idms_reservation"
+              name="IDMS Reservations (Mockup)"
+              parent="menu_workshop_idms"
+              action="action_workshop_idms_reservation"
+              sequence="10"/>
+
+    <menuitem id="menu_workshop_idms_vehicle"
+              name="IDMS Vehicle Info / PKB (Mockup)"
+              parent="menu_workshop_idms"
+              action="action_workshop_idms_vehicle"
+              sequence="20"/>
+
+    <menuitem id="menu_workshop_idms_logs"
+              name="Log Sinkronisasi IDMS"
+              parent="menu_workshop_idms"
+              action="action_workshop_idms_queue_log"
+              sequence="30"/>
+
+    <!-- 6. Konfigurasi (Admin / Kepala Bengkel) -->
+    <menuitem id="menu_workshop_config"
+              name="Konfigurasi"
+              parent="menu_workshop_queue_root"
+              sequence="60"
+              groups="workshop_service_queue.group_workshop_admin"/>
+
+    <menuitem id="menu_workshop_branch"
+              name="Master Cabang &amp; Pengaturan"
+              parent="menu_workshop_config"
+              action="action_workshop_branch"
+              sequence="10"/>
+
+    <menuitem id="menu_workshop_sa"
+              name="Master SA &amp; Counter"
+              parent="menu_workshop_config"
+              action="action_workshop_sa"
+              sequence="20"/>
+</odoo>

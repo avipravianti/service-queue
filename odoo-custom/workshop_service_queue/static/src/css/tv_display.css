@@ -1,0 +1,249 @@
+/* Workshop Service Queue - Monitor TV (16:9, dark) */
+:root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: rgba(148, 163, 184, 0.2);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --booking: #f59e0b;
+    --nonbooking: #38bdf8;
+    --cashier: #10b981;
+    --danger: #f87171;
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+}
+
+.wsq-tv-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Header & footer */
+.wsq-tv-header, .wsq-tv-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: #0b1222;
+    border-bottom: 1px solid var(--border);
+}
+
+.wsq-tv-footer {
+    justify-content: flex-start;
+    gap: 24px;
+    border-top: 1px solid var(--border);
+    border-bottom: none;
+    color: var(--muted);
+}
+
+.wsq-tv-footer strong { color: var(--text); }
+
+.wsq-tv-branch-name { font-size: 1.4rem; font-weight: 800; }
+.wsq-tv-subtitle { font-size: 0.75rem; letter-spacing: 0.15em; color: var(--nonbooking); }
+
+.wsq-tv-header-right { display: flex; align-items: center; gap: 12px; }
+
+.wsq-tv-btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.wsq-tv-btn.active {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--cashier);
+    color: #6ee7b7;
+}
+
+.wsq-tv-clock-box { text-align: right; }
+.wsq-tv-clock { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.wsq-tv-date { font-size: 0.8rem; color: var(--muted); }
+
+/* Layout */
+.wsq-tv-main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 18px;
+    padding: 18px 24px;
+    min-height: 0;
+}
+
+.wsq-tv-left, .wsq-tv-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+}
+
+.wsq-tv-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.wsq-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.wsq-grow { flex: 1; }
+
+.wsq-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+
+.wsq-queue-panel { display: flex; flex-direction: column; }
+.wsq-booking { border-top: 4px solid var(--booking); }
+.wsq-nonbooking { border-top: 4px solid var(--nonbooking); }
+.wsq-booking .wsq-panel-title { color: var(--booking); font-size: 1.3rem; }
+.wsq-nonbooking .wsq-panel-title { color: var(--nonbooking); font-size: 1.3rem; }
+
+.wsq-count-pill {
+    font-size: 1.3rem;
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 4px 14px;
+}
+
+.wsq-sub-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin: 10px 0 6px;
+}
+
+/* Hero (panggilan terakhir) */
+.wsq-hero-card {
+    background: var(--surface);
+    border: 2px solid var(--nonbooking);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+}
+
+.wsq-hero-card.type-booking { border-color: var(--booking); }
+.wsq-hero-card.type-cashier { border-color: var(--cashier); }
+.wsq-hero-card.is-speaking { box-shadow: 0 0 28px rgba(16, 185, 129, 0.35); }
+
+.wsq-voice-status {
+    margin-top: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+}
+
+.wsq-hero-badge { font-weight: 800; letter-spacing: 0.1em; color: var(--muted); }
+.wsq-hero-number { font-size: clamp(3.6rem, 6.4vw, 5.8rem); font-weight: 900; line-height: 1.05; margin: 6px 0 2px; }
+.wsq-hero-plate { font-size: clamp(1.35rem, 2.2vw, 2rem); font-weight: 800; letter-spacing: 0.08em; color: #e2e8f0; margin-bottom: 10px; }
+.wsq-hero-card.type-booking .wsq-hero-number { color: var(--booking); }
+.wsq-hero-card.type-cashier .wsq-hero-number { color: var(--cashier); }
+.wsq-hero-arrow { font-size: 0.85rem; letter-spacing: 0.2em; color: var(--muted); }
+
+.wsq-hero-target {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 8px 26px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+/* Lists */
+.wsq-called-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-weight: 800;
+}
+
+.wsq-called-num { font-size: 1.45rem; line-height: 1.15; }
+.wsq-called-plate { font-size: 0.9rem; font-weight: 700; color: #cbd5e1; letter-spacing: 0.05em; }
+.wsq-called-counter { font-size: 1rem; color: var(--muted); }
+
+.wsq-waiting-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    overflow-y: auto;
+    align-content: start;
+    flex: 1;
+}
+
+.wsq-wait-tile {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.wsq-wait-tile small { display: block; font-size: 0.65rem; color: var(--danger); }
+.wsq-wait-plate { font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.04em; margin-top: 2px; }
+.wsq-history-plate { margin-left: 8px; font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+.wsq-wait-tile.is-absent { color: var(--danger); }
+
+.wsq-chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.wsq-chip {
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--cashier);
+    color: var(--cashier);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.wsq-history-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    margin-bottom: 6px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    font-weight: 700;
+}
+
+.wsq-text-booking { color: var(--booking); }
+.wsq-text-nonbooking { color: var(--nonbooking); }
+.wsq-text-cashier { color: var(--cashier); }
+.wsq-empty { color: var(--muted); font-size: 0.9rem; padding: 6px 2px; grid-column: 1 / -1; }
+
+@media (max-width: 1024px) {
+    html, body { overflow: auto; }
+    .wsq-tv-app { height: auto; }
+    .wsq-tv-main, .wsq-tv-right { grid-template-columns: 1fr; }
+}

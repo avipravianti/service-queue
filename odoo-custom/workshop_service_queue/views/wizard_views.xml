@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Wizard Transfer SA (E8) -->
+    <record id="view_workshop_transfer_sa_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.transfer.sa.wizard.form</field>
+        <field name="model">workshop.transfer.sa.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Transfer Antrian ke SA Lain">
+                <group>
+                    <field name="ticket_id"/>
+                    <field name="branch_id" invisible="1"/>
+                    <field name="current_sa_id"/>
+                    <field name="target_sa_id"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_transfer" string="Konfirmasi Transfer" type="object" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Edit Nomor Polisi (E4) -->
+    <record id="view_workshop_edit_plate_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.edit.plate.wizard.form</field>
+        <field name="model">workshop.edit.plate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Edit Nomor Polisi (Audit Log)">
+                <group>
+                    <field name="ticket_id"/>
+                    <field name="old_license_plate"/>
+                    <field name="new_license_plate"/>
+                    <field name="reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_edit_plate" string="Simpan Perubahan" type="object" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Check-In Kendaraan -->
+    <record id="view_workshop_check_in_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.check.in.wizard.form</field>
+        <field name="model">workshop.check.in.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Check-In Kendaraan (Security)">
+                <field name="preview_status" invisible="1"/>
+                <group>
+                    <field name="branch_id"/>
+                    <field name="license_plate" placeholder="Contoh: B 1234 TUN"/>
+                </group>
+
+                <!-- Banner Status Pengecekan IDMS -->
+                <div class="alert alert-success" role="alert" attrs="{'invisible': [('preview_status', '!=', 'booking')]}">
+                    <strong>BOOKING TERDAFTAR: </strong>
+                    <field name="preview_message" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-info" role="alert" attrs="{'invisible': [('preview_status', '!=', 'non_booking_known')]}">
+                    <strong>NON-BOOKING: </strong>
+                    <field name="preview_message" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" attrs="{'invisible': [('preview_status', 'not in', ('new_customer', 'idms_down'))]}">
+                    <strong>PERHATIAN: </strong>
+                    <field name="preview_message" readonly="1" nolabel="1"/>
+                </div>
+                <div class="alert alert-danger" role="alert" attrs="{'invisible': [('preview_status', '!=', 'duplicate')]}">
+                    <strong>DUPLIKAT CHECK-IN: </strong>
+                    <field name="preview_message" readonly="1" nolabel="1"/>
+                </div>
+
+                <!-- Detail Info Reservasi Booking / Kendaraan IDMS -->
+                <group string="Info Reservasi Booking (IDMS)" attrs="{'invisible': [('preview_status', '!=', 'booking')]}">
+                    <group>
+                        <field name="reservation_no" readonly="1"/>
+                        <field name="scheduled_arrival" readonly="1"/>
+                        <field name="customer_name" readonly="1"/>
+                        <field name="customer_phone" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="customer_type" readonly="1"/>
+                        <field name="vehicle_info" readonly="1"/>
+                        <field name="service_notes" readonly="1"/>
+                    </group>
+                </group>
+
+                <group string="Info Kendaraan &amp; PKB Terakhir (IDMS)" attrs="{'invisible': [('preview_status', '!=', 'non_booking_known')]}">
+                    <group>
+                        <field name="customer_name" readonly="1"/>
+                        <field name="customer_phone" readonly="1"/>
+                        <field name="customer_type" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="vehicle_info" readonly="1"/>
+                        <field name="last_pkb_number" readonly="1"/>
+                        <field name="last_pkb_date" readonly="1"/>
+                    </group>
+                </group>
+
+                <!-- Referensi Daftar Reservasi Booking Aktif di Cabang (Full Width) -->
+                <separator string="Daftar Reservasi Booking Aktif (IDMS)"/>
+                <field name="confirmed_reservation_ids" nolabel="1" readonly="1" class="w-100">
+                    <tree create="false" delete="false" edit="false">
+                        <field name="name" string="No. Reservasi"/>
+                        <field name="license_plate" string="Nomor Polisi"/>
+                        <field name="scheduled_arrival" string="Jadwal Booking"/>
+                        <field name="customer_name" string="Customer"/>
+                        <field name="customer_type" string="Tipe" widget="badge"/>
+                        <field name="vehicle_model" string="Kendaraan"/>
+                    </tree>
+                </field>
+
+                <footer>
+                    <button name="action_check_in"
+                            string="Proses Check-In"
+                            type="object"
+                            class="btn-primary"
+                            attrs="{'invisible': [('preview_status', '=', 'duplicate')]}"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_check_in_wizard" model="ir.actions.act_window">
+        <field name="name">Check-In Kendaraan</field>
+        <field name="res_model">workshop.check.in.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Wizard Gate Out Kendaraan -->
+    <record id="view_workshop_gate_out_wizard_form" model="ir.ui.view">
+        <field name="name">workshop.gate.out.wizard.form</field>
+        <field name="model">workshop.gate.out.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Check Out / Gate Out Kendaraan">
+                <group>
+                    <field name="branch_id"/>
+                    <field name="mode" widget="radio"/>
+                    <field name="license_plate" attrs="{'invisible': [('mode', '!=', 'plate')], 'required': [('mode', '=', 'plate')]}" placeholder="Contoh: B 9999 FLT"/>
+                    <field name="qr_token" attrs="{'invisible': [('mode', '!=', 'qr')], 'required': [('mode', '=', 'qr')]}" placeholder="Contoh: GP-B-001-..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_gate_out" string="Verifikasi &amp; Gate Out" type="object" class="btn-success"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_gate_out_wizard" model="ir.actions.act_window">
+        <field name="name">Check Out / Gate Out</field>
+        <field name="res_model">workshop.gate.out.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

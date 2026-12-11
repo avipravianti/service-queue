@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Master Cabang Default -->
+        <record id="branch_tunas_utama" model="workshop.branch">
+            <field name="name">Bengkel Tunas Utama - Jakarta</field>
+            <field name="code">TNS-JKT01</field>
+            <field name="address">Jl. Raya Pasar Minggu No. 7, Jakarta Selatan</field>
+            <field name="phone">(021) 799-1234</field>
+            <field name="timezone">Asia/Jakarta</field>
+            <field name="opening_hour">8.0</field>
+            <field name="closing_hour">17.0</field>
+            <field name="booking_tolerance_days">0</field>
+            <field name="max_recall_count">3</field>
+            <field name="monitor_count">2</field>
+            <field name="idms_mode">mock</field>
+        </record>
+
+        <!-- User Contoh untuk SA & Security -->
+        <record id="user_sa_booking_demo" model="res.users">
+            <field name="name">Budi Santoso (SA Booking)</field>
+            <field name="login">sa.booking@workshop.local</field>
+            <field name="password">sa123456</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('workshop_service_queue.group_workshop_sa')])]"/>
+        </record>
+
+        <record id="user_sa_reguler_demo" model="res.users">
+            <field name="name">Siti Rahmawati (SA Reguler)</field>
+            <field name="login">sa.reguler@workshop.local</field>
+            <field name="password">sa123456</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('workshop_service_queue.group_workshop_sa')])]"/>
+        </record>
+
+        <record id="user_security_demo" model="res.users">
+            <field name="name">Andi Pratama (Security)</field>
+            <field name="login">security@workshop.local</field>
+            <field name="password">sec123456</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('workshop_service_queue.group_workshop_security')])]"/>
+        </record>
+
+        <!-- Master SA & Counter (3 Meja SA: Meja 1 Admin/Umum, Meja 2 Khusus Booking, Meja 3 Reguler) -->
+        <record id="sa_meja_1" model="workshop.sa">
+            <field name="name">SA Admin Utama</field>
+            <field name="code">SA-01</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="counter_number">1</field>
+            <field name="counter_name">Meja 1</field>
+            <field name="is_booking_only" eval="False"/>
+            <field name="is_online" eval="True"/>
+        </record>
+
+        <record id="sa_meja_2" model="workshop.sa">
+            <field name="name">Budi Santoso</field>
+            <field name="code">SA-02</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="user_id" ref="user_sa_booking_demo"/>
+            <field name="counter_number">2</field>
+            <field name="counter_name">Meja 2</field>
+            <field name="is_booking_only" eval="True"/>
+            <field name="is_online" eval="True"/>
+        </record>
+
+        <record id="sa_meja_3" model="workshop.sa">
+            <field name="name">Siti Rahmawati</field>
+            <field name="code">SA-03</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="user_id" ref="user_sa_reguler_demo"/>
+            <field name="counter_number">3</field>
+            <field name="counter_name">Meja 3</field>
+            <field name="is_booking_only" eval="False"/>
+            <field name="is_online" eval="True"/>
+        </record>
+
+        <!-- ================================================================= -->
+        <!-- MOCKUP DATA IDMS: RESERVATIONS (Catatan #9: mockup data contoh)   -->
+        <!-- ================================================================= -->
+        <record id="idms_res_01" model="workshop.idms.reservation">
+            <field name="name">RSV-IDMS-001</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 1234 TUN</field>
+            <field name="scheduled_arrival" eval="(DateTime.now().replace(hour=2, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="customer_name">Hendra Wijaya</field>
+            <field name="customer_phone">0812-8800-1122</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Avanza Veloz 1.5 Q</field>
+            <field name="vehicle_year">2024</field>
+            <field name="vehicle_color">Hitam Metalik</field>
+            <field name="service_notes">Service berkala 20.000 KM + spooring balancing</field>
+            <field name="state">confirmed</field>
+        </record>
+
+        <!-- Booking ganda untuk nopol sama (E11: ambil jam terdekat) -->
+        <record id="idms_res_01_dup" model="workshop.idms.reservation">
+            <field name="name">RSV-IDMS-001B</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 1234 TUN</field>
+            <field name="scheduled_arrival" eval="(DateTime.now().replace(hour=7, minute=30, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="customer_name">Hendra Wijaya</field>
+            <field name="customer_phone">0812-8800-1122</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Avanza Veloz 1.5 Q</field>
+            <field name="vehicle_year">2024</field>
+            <field name="vehicle_color">Hitam Metalik</field>
+            <field name="service_notes">Slot sore - cek AC &amp; rem</field>
+            <field name="state">confirmed</field>
+        </record>
+
+        <record id="idms_res_02" model="workshop.idms.reservation">
+            <field name="name">RSV-IDMS-002</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 8888 VIP</field>
+            <field name="scheduled_arrival" eval="(DateTime.now().replace(hour=3, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="customer_name">Dewi Lestari</field>
+            <field name="customer_phone">0811-9922-3344</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Kijang Innova Zenix Hybrid</field>
+            <field name="vehicle_year">2025</field>
+            <field name="vehicle_color">Putih Mutiara</field>
+            <field name="service_notes">Service berkala 10.000 KM</field>
+            <field name="state">confirmed</field>
+        </record>
+
+        <record id="idms_res_03_fleet" model="workshop.idms.reservation">
+            <field name="name">RSV-IDMS-003</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 7777 FLT</field>
+            <field name="scheduled_arrival" eval="(DateTime.now().replace(hour=4, minute=0, second=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="customer_name">PT Logistik Nusantara (Fleet)</field>
+            <field name="customer_phone">021-555-7788</field>
+            <field name="customer_type">fleet</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Hilux Double Cabin 2.4</field>
+            <field name="vehicle_year">2023</field>
+            <field name="vehicle_color">Silver</field>
+            <field name="service_notes">Kontrak Fleet - ganti oli &amp; cek suspensi</field>
+            <field name="state">confirmed</field>
+        </record>
+
+        <!-- Booking +2 hari untuk uji Edge Case E2 (Toleransi hari booking) -->
+        <record id="idms_res_04_tol" model="workshop.idms.reservation">
+            <field name="name">RSV-IDMS-004</field>
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 2026 TOL</field>
+            <field name="scheduled_arrival" eval="(DateTime.now() + relativedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="customer_name">Rizky Pratama</field>
+            <field name="customer_phone">0813-7744-5566</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Raize 1.0T GR Sport</field>
+            <field name="vehicle_year">2024</field>
+            <field name="vehicle_color">Merah Two-Tone</field>
+            <field name="service_notes">Datang lebih awal (uji toleransi booking)</field>
+            <field name="state">confirmed</field>
+        </record>
+
+        <!-- ================================================================= -->
+        <!-- MOCKUP DATA IDMS: VEHICLE INFORMATION / WORK ORDER (PKB)          -->
+        <!-- ================================================================= -->
+        <record id="idms_veh_01" model="workshop.idms.vehicle">
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 5678 NON</field>
+            <field name="customer_name">Agus Setiawan</field>
+            <field name="customer_phone">0815-1234-5678</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Rush 1.5 S TRD</field>
+            <field name="vehicle_year">2022</field>
+            <field name="vehicle_color">Abu-abu Metalik</field>
+            <field name="chassis_number">MHKE8FA3JNK012345</field>
+            <field name="last_pkb_number">PKB-2026-0881</field>
+            <field name="last_pkb_date" eval="(DateTime.now() - relativedelta(months=3)).strftime('%Y-%m-%d')"/>
+            <field name="last_service_km">45200</field>
+            <field name="pkb_payment_status">unpaid</field>
+            <field name="pkb_total_amount">1850000</field>
+        </record>
+
+        <record id="idms_veh_02_fleet" model="workshop.idms.vehicle">
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 9999 FLT</field>
+            <field name="customer_name">PT Ekspedisi Cepat Jaya (Fleet)</field>
+            <field name="customer_phone">021-888-9900</field>
+            <field name="customer_type">fleet</field>
+            <field name="vehicle_brand">Daihatsu</field>
+            <field name="vehicle_model">Gran Max Blind Van 1.5</field>
+            <field name="vehicle_year">2023</field>
+            <field name="vehicle_color">Putih</field>
+            <field name="chassis_number">MHKV1BA2JPK099999</field>
+            <field name="last_pkb_number">PKB-2026-0910</field>
+            <field name="last_pkb_date" eval="(DateTime.now() - relativedelta(months=2)).strftime('%Y-%m-%d')"/>
+            <field name="last_service_km">62500</field>
+            <field name="pkb_payment_status">unpaid</field>
+            <field name="pkb_total_amount">2400000</field>
+        </record>
+
+        <record id="idms_veh_03_paid" model="workshop.idms.vehicle">
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 4321 LUN</field>
+            <field name="customer_name">Maya Kusuma</field>
+            <field name="customer_phone">0817-6655-4433</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Fortuner 2.8 VRZ</field>
+            <field name="vehicle_year">2024</field>
+            <field name="vehicle_color">Hitam</field>
+            <field name="chassis_number">MHFBA3GS5R0043210</field>
+            <field name="last_pkb_number">PKB-2026-0995</field>
+            <field name="last_pkb_date" eval="(DateTime.now() - relativedelta(days=45)).strftime('%Y-%m-%d')"/>
+            <field name="last_service_km">30100</field>
+            <field name="pkb_payment_status">paid</field>
+            <field name="pkb_total_amount">3250000</field>
+        </record>
+
+        <record id="idms_veh_04_res" model="workshop.idms.vehicle">
+            <field name="branch_id" ref="branch_tunas_utama"/>
+            <field name="license_plate">B 1234 TUN</field>
+            <field name="customer_name">Hendra Wijaya</field>
+            <field name="customer_phone">0812-8800-1122</field>
+            <field name="customer_type">retail</field>
+            <field name="vehicle_brand">Toyota</field>
+            <field name="vehicle_model">Avanza Veloz 1.5 Q</field>
+            <field name="vehicle_year">2024</field>
+            <field name="vehicle_color">Hitam Metalik</field>
+            <field name="chassis_number">MHKAA1BA1RK001234</field>
+            <field name="last_pkb_number">PKB-2026-0512</field>
+            <field name="last_pkb_date" eval="(DateTime.now() - relativedelta(months=6)).strftime('%Y-%m-%d')"/>
+            <field name="last_service_km">10250</field>
+            <field name="pkb_payment_status">unpaid</field>
+            <field name="pkb_total_amount">1450000</field>
+        </record>
+    </data>
+</odoo>

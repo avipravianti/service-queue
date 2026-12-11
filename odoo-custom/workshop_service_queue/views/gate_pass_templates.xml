@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="gate_pass_page" name="QR Gate Pass Bengkel">
+        <t t-call="web.layout">
+            <t t-set="title">QR Gate Pass Kendaraan</t>
+            <t t-set="head">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+                <style>
+                    body { margin: 0; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 16px; }
+                    .gp-card { width: 100%; max-width: 390px; background: #fff; border-radius: 20px; padding: 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.4); }
+                    .gp-badge { display: inline-block; padding: 6px 14px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 800; font-size: 0.82rem; letter-spacing: 0.08em; }
+                    .gp-num { font-size: 2.6rem; font-weight: 900; margin: 8px 0 2px 0; }
+                    .gp-plate { font-size: 1.25rem; font-weight: 800; color: #1e3a8a; margin-bottom: 12px; }
+                    .gp-qr-wrap { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 16px; margin: 14px 0; }
+                    .gp-token { font-family: monospace; font-size: 0.9rem; color: #475569; margin-top: 8px; }
+                    .gp-meta { font-size: 0.85rem; color: #475569; margin: 8px 0 16px 0; }
+                    .gp-btn { width: 100%; border: none; border-radius: 12px; padding: 12px; font-weight: 800; background: #1d4ed8; color: #fff; cursor: pointer; }
+                    @media print { .gp-btn { display: none; } body { background: #fff; } }
+                </style>
+            </t>
+            <div class="gp-card">
+                <t t-if="ticket">
+                    <div class="gp-badge">GATE PASS - LUNAS</div>
+                    <div class="gp-num" t-esc="ticket.name"/>
+                    <div class="gp-plate" t-esc="ticket.license_plate"/>
+                    <div class="gp-meta">
+                        <div><strong t-esc="ticket.branch_id.name"/></div>
+                        <div>Customer: <span t-esc="ticket.customer_name or '-'"/> (<span t-esc="ticket.customer_type.upper()"/>)</div>
+                        <div>PKB: <span t-esc="ticket.current_pkb_number or '-'"/></div>
+                    </div>
+                    <div class="gp-qr-wrap">
+                        <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=240&amp;height=240' % ticket.gate_pass_token"
+                             alt="QR Gate Pass"
+                             style="width:220px;height:220px;"/>
+                        <div class="gp-token" t-esc="ticket.gate_pass_token"/>
+                    </div>
+                    <div class="gp-meta">Tunjukkan QR ini ke Petugas Security di Gate Out untuk keluar bengkel otomatis.</div>
+                    <button type="button" class="gp-btn" onclick="window.print()">Cetak Gate Pass</button>
+                </t>
+                <t t-else="">
+                    <h3>QR Gate Pass Tidak Ditemukan</h3>
+                    <p>Token <code t-esc="token"/> tidak valid.</p>
+                </t>
+            </div>
+        </t>
+    </template>
+</odoo>

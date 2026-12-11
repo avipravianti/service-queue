@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- IDMS Mock Reservation Views -->
+    <record id="view_workshop_idms_reservation_tree" model="ir.ui.view">
+        <field name="name">workshop.idms.reservation.tree</field>
+        <field name="model">workshop.idms.reservation</field>
+        <field name="arch" type="xml">
+            <tree string="IDMS Mock - Reservations">
+                <field name="name"/>
+                <field name="branch_id"/>
+                <field name="license_plate"/>
+                <field name="scheduled_arrival"/>
+                <field name="customer_name"/>
+                <field name="customer_type" widget="badge"/>
+                <field name="vehicle_brand"/>
+                <field name="vehicle_model"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-info="state == 'checked_in'" decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_workshop_idms_reservation_form" model="ir.ui.view">
+        <field name="name">workshop.idms.reservation.form</field>
+        <field name="model">workshop.idms.reservation</field>
+        <field name="arch" type="xml">
+            <form string="IDMS Reservation">
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Data Reservasi">
+                            <field name="name"/>
+                            <field name="branch_id"/>
+                            <field name="license_plate"/>
+                            <field name="scheduled_arrival"/>
+                        </group>
+                        <group string="Customer &amp; Kendaraan">
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                            <field name="customer_type"/>
+                            <field name="vehicle_brand"/>
+                            <field name="vehicle_model"/>
+                            <field name="vehicle_year"/>
+                            <field name="vehicle_color"/>
+                        </group>
+                    </group>
+                    <group string="Catatan Service">
+                        <field name="service_notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_idms_reservation" model="ir.actions.act_window">
+        <field name="name">IDMS Reservations (Mockup)</field>
+        <field name="res_model">workshop.idms.reservation</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- IDMS Mock Vehicle / Work Order (PKB) Views -->
+    <record id="view_workshop_idms_vehicle_tree" model="ir.ui.view">
+        <field name="name">workshop.idms.vehicle.tree</field>
+        <field name="model">workshop.idms.vehicle</field>
+        <field name="arch" type="xml">
+            <tree string="IDMS Mock - Vehicle Info &amp; Work Order (PKB)">
+                <field name="license_plate"/>
+                <field name="branch_id"/>
+                <field name="customer_name"/>
+                <field name="customer_type" widget="badge"/>
+                <field name="vehicle_brand"/>
+                <field name="vehicle_model"/>
+                <field name="last_pkb_number"/>
+                <field name="last_pkb_date"/>
+                <field name="pkb_payment_status" widget="badge" decoration-success="pkb_payment_status == 'paid'" decoration-warning="pkb_payment_status == 'unpaid'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_workshop_idms_vehicle_form" model="ir.ui.view">
+        <field name="name">workshop.idms.vehicle.form</field>
+        <field name="model">workshop.idms.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="IDMS Vehicle &amp; PKB">
+                <sheet>
+                    <group>
+                        <group string="Informasi Kendaraan &amp; Customer">
+                            <field name="branch_id"/>
+                            <field name="license_plate"/>
+                            <field name="customer_name"/>
+                            <field name="customer_phone"/>
+                            <field name="customer_type"/>
+                            <field name="vehicle_brand"/>
+                            <field name="vehicle_model"/>
+                            <field name="vehicle_year"/>
+                            <field name="vehicle_color"/>
+                            <field name="chassis_number"/>
+                        </group>
+                        <group string="Work Order / PKB Terakhir">
+                            <field name="last_pkb_number"/>
+                            <field name="last_pkb_date"/>
+                            <field name="last_service_km"/>
+                            <field name="pkb_payment_status"/>
+                            <field name="pkb_total_amount"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_idms_vehicle" model="ir.actions.act_window">
+        <field name="name">IDMS Vehicle Info / PKB (Mockup)</field>
+        <field name="res_model">workshop.idms.vehicle</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!-- IDMS Queue Sync Logs -->
+    <record id="view_workshop_idms_queue_log_tree" model="ir.ui.view">
+        <field name="name">workshop.idms.queue.log.tree</field>
+        <field name="model">workshop.idms.queue.log</field>
+        <field name="arch" type="xml">
+            <tree string="Log Integrasi IDMS" create="false">
+                <field name="create_date" string="Waktu"/>
+                <field name="branch_id"/>
+                <field name="ticket_id"/>
+                <field name="license_plate"/>
+                <field name="endpoint"/>
+                <field name="action_type"/>
+                <field name="status" widget="badge" decoration-success="status == 'synced'" decoration-warning="status == 'pending'" decoration-danger="status == 'failed'"/>
+                <field name="error_message"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_workshop_idms_queue_log_form" model="ir.ui.view">
+        <field name="name">workshop.idms.queue.log.form</field>
+        <field name="model">workshop.idms.queue.log</field>
+        <field name="arch" type="xml">
+            <form string="Detail Log Integrasi IDMS" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="branch_id"/>
+                            <field name="ticket_id"/>
+                            <field name="license_plate"/>
+                            <field name="direction"/>
+                        </group>
+                        <group>
+                            <field name="endpoint"/>
+                            <field name="action_type"/>
+                            <field name="status"/>
+                            <field name="synced_at"/>
+                            <field name="retry_count"/>
+                        </group>
+                    </group>
+                    <group string="Error" attrs="{'invisible': [('error_message', '=', False)]}">
+                        <field name="error_message" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Request Payload (JSON)">
+                            <field name="payload_json" nolabel="1"/>
+                        </page>
+                        <page string="Response Data (JSON)">
+                            <field name="response_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_workshop_idms_queue_log" model="ir.actions.act_window">
+        <field name="name">Log Integrasi IDMS Service Queue</field>
+        <field name="res_model">workshop.idms.queue.log</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

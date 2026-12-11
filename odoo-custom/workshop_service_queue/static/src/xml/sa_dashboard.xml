@@ -1,0 +1,392 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="workshop_service_queue.SADashboard" owl="1">
+        <div class="wsq-sa-dash o_action">
+            <div t-if="state.loading" class="text-center p-5">
+                <i class="fa fa-spinner fa-spin fa-3x text-primary"/>
+                <p class="mt-3 text-muted">Memuat Dashboard Antrian Service Advisor...</p>
+            </div>
+
+            <t t-elif="state.data">
+                <!-- Top Command Bar -->
+                <div class="wsq-sa-topbar">
+                    <div>
+                        <h3 class="wsq-sa-title">
+                            Dashboard Antrian Service Advisor — <t t-esc="state.data.branch.name"/>
+                        </h3>
+                        <div class="wsq-sa-meta">
+                            <span>Tanggal: <strong t-esc="state.data.queue_date"/></span>
+                            <t t-if="state.data.is_admin_monitor">
+                                <span>|</span>
+                                <span class="wsq-badge wsq-badge-nonbooking">
+                                    MODE MONITORING ADMIN (Hanya Lihat)
+                                </span>
+                            </t>
+                            <t t-elif="state.data.current_sa">
+                                <span>|</span>
+                                <span>
+                                    SA Login: <strong t-esc="state.data.current_sa.name"/>
+                                    (<strong t-esc="state.data.current_sa.counter_name"/>)
+                                </span>
+                                <span t-if="state.data.current_sa.is_booking_only" class="wsq-badge wsq-badge-booking">
+                                    KHUSUS BOOKING
+                                </span>
+                                <span t-att-class="'wsq-badge ' + (state.data.current_sa.is_online ? 'wsq-badge-online' : 'wsq-badge-offline')">
+                                    <t t-esc="state.data.current_sa.is_online ? 'ONLINE' : 'OFFLINE'"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span class="wsq-badge wsq-badge-unverified">
+                                    Akun belum terhubung ke Master SA
+                                </span>
+                            </t>
+                            <span t-if="state.data.branch.idms_simulate_down" class="wsq-badge wsq-badge-unverified">
+                                SIMULASI IDMS DOWN (E7)
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="wsq-sa-actions">
+                        <select t-if="state.data.branches.length > 1"
+                                class="form-select form-select-sm"
+                                style="width:auto;"
+                                t-on-change="onBranchChange">
+                            <t t-foreach="state.data.branches" t-as="b" t-key="b.id">
+                                <option t-att-value="b.id" t-att-selected="b.id === state.branchId">
+                                    <t t-esc="b.name"/>
+                                </option>
+                            </t>
+                        </select>
+
+                        <button t-if="!state.data.is_admin_monitor"
+                                type="button"
+                                class="wsq-btn-call-next"
+                                t-att-disabled="state.busy"
+                                t-on-click="() => this.runAction('call_next')">
+                            <i class="fa fa-bullhorn me-1"/> Panggil Berikutnya
+                        </button>
+
+                        <button type="button" class="wsq-btn-glass" t-on-click="openQuickCheckIn">
+                            <i class="fa fa-plus-circle me-1"/> Check In
+                        </button>
+                        <button type="button" class="wsq-btn-glass" t-on-click="openQuickGateOut">
+                            <i class="fa fa-sign-out me-1"/> Gate Out
+                        </button>
+                        <a t-att-href="state.data.branch.tv_url" target="_blank" class="wsq-btn-glass">
+                            <i class="fa fa-television me-1"/> Monitor TV
+                        </a>
+                        <button type="button" class="wsq-btn-glass" t-on-click="() => this.loadDashboard()">
+                            <i class="fa fa-refresh"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Cards -->
+                <div class="wsq-kpi-grid">
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">Total Antrian</div>
+                        <div class="wsq-kpi-val" t-esc="state.data.kpi.total_today"/>
+                        <div class="wsq-kpi-sub">Hari ini</div>
+                    </div>
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">Menunggu</div>
+                        <div class="wsq-kpi-val text-warning" t-esc="state.data.kpi.waiting_total"/>
+                        <div class="wsq-kpi-sub">
+                            Booking: <strong t-esc="state.data.kpi.waiting_booking"/> | Non: <strong t-esc="state.data.kpi.waiting_non_booking"/>
+                        </div>
+                    </div>
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">On Progress</div>
+                        <div class="wsq-kpi-val text-primary" t-esc="state.data.kpi.in_progress"/>
+                        <div class="wsq-kpi-sub">Sedang dilayani</div>
+                    </div>
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">Finish / Kasir</div>
+                        <div class="wsq-kpi-val text-success" t-esc="state.data.kpi.finish"/>
+                        <div class="wsq-kpi-sub">Gate Out: <strong t-esc="state.data.kpi.gate_out"/></div>
+                    </div>
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">Avg Waktu Tunggu</div>
+                        <div class="wsq-kpi-val"><t t-esc="state.data.kpi.avg_wait_min"/> m</div>
+                        <div class="wsq-kpi-sub">Check In &#8594; Layani</div>
+                    </div>
+                    <div class="wsq-kpi-card">
+                        <div class="wsq-kpi-label">Avg Waktu Layanan</div>
+                        <div class="wsq-kpi-val"><t t-esc="state.data.kpi.avg_service_min"/> m</div>
+                        <div class="wsq-kpi-sub">No Show: <strong t-esc="state.data.kpi.no_show"/></div>
+                    </div>
+                </div>
+
+                <!-- Two-Column Workspace -->
+                <div class="wsq-sa-grid">
+                    <!-- Left: Admin All SA Activity (Read-Only) OR SA My Active Tickets -->
+                    <div>
+                        <t t-if="state.data.is_admin_monitor">
+                            <div class="wsq-panel">
+                                <div class="wsq-panel-head">
+                                    <h4><i class="fa fa-eye text-primary me-2"/>Semua Aktivitas Antrian SA (Aktif)</h4>
+                                    <span class="badge bg-primary" t-esc="state.data.in_service_all.length"/>
+                                </div>
+
+                                <div t-if="!state.data.in_service_all.length" class="text-center text-muted py-4">
+                                    Belum ada antrian yang sedang dipanggil atau dilayani SA hari ini.
+                                </div>
+
+                                <t t-foreach="state.data.in_service_all" t-as="t" t-key="t.id">
+                                    <div t-att-class="'wsq-active-card ' + (t.queue_type === 'booking' ? 'is-booking' : '')">
+                                        <div class="wsq-active-top">
+                                            <div>
+                                                <span class="wsq-ticket-num" t-esc="t.name"/>
+                                                <span class="wsq-ticket-plate" t-esc="t.license_plate"/>
+                                            </div>
+                                            <div class="d-flex gap-1 flex-wrap">
+                                                <span t-att-class="'wsq-badge ' + (t.queue_type === 'booking' ? 'wsq-badge-booking' : 'wsq-badge-nonbooking')" t-esc="t.queue_type_label"/>
+                                                <span class="badge bg-warning" style="align-items: center; display: inline-flex;" t-esc="t.state_label"/>
+                                                <span t-if="t.is_new_customer" class="wsq-badge wsq-badge-new">NEW CUSTOMER</span>
+                                                <span t-if="t.customer_type === 'fleet'" class="wsq-badge wsq-badge-fleet">FLEET</span>
+                                                <span t-if="t.payment_status === 'paid'" class="wsq-badge wsq-badge-paid">LUNAS</span>
+                                                <span t-if="t.idms_sync_status !== 'synced'" class="wsq-badge wsq-badge-unverified">IDMS PENDING</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="wsq-info-grid">
+                                            <div><strong>SA:</strong> <t t-esc="t.sa_name || '-'"/> (<t t-esc="t.counter_name || '-'"/>)</div>
+                                            <div><strong>Customer:</strong> <t t-esc="t.customer_name"/></div>
+                                            <div><strong>Kendaraan:</strong> <t t-esc="t.vehicle_info"/></div>
+                                            <div><strong>PKB:</strong> <t t-esc="t.current_pkb_number || t.last_pkb_number || '-'"/></div>
+                                            <div t-if="t.reservation_no"><strong>Reservasi:</strong> <t t-esc="t.reservation_no"/></div>
+                                            <div><strong>Tunggu / Layanan:</strong> <t t-esc="t.waiting_minutes"/> m / <t t-esc="t.service_minutes"/> m</div>
+                                        </div>
+
+                                        <div class="wsq-btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" t-on-click="() => this.openTicketForm(t.id)">
+                                                <i class="fa fa-eye me-1"/> Lihat Detail
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+
+                            <!-- Riwayat Selesai / Gate Out / No Show / Batal Hari Ini -->
+                            <div class="wsq-panel" t-if="state.data.completed_list.length">
+                                <div class="wsq-panel-head">
+                                    <h4><i class="fa fa-check-square-o text-success me-2"/>Selesai / Gate Out / No Show / Batal</h4>
+                                    <span class="badge bg-success" t-esc="state.data.completed_list.length"/>
+                                </div>
+                                <t t-foreach="state.data.completed_list" t-as="t" t-key="t.id">
+                                    <div class="wsq-q-row">
+                                        <div>
+                                            <div class="wsq-q-num">
+                                                <t t-esc="t.name"/> &#8226; <t t-esc="t.license_plate"/>
+                                                <span class="badge bg-secondary ms-1" t-esc="t.state_label"/>
+                                            </div>
+                                            <div class="wsq-q-sub">
+                                                SA: <t t-esc="t.sa_name || '-'"/> (<t t-esc="t.counter_name || '-'"/>) &#8226; <t t-esc="t.customer_name"/> &#8226; Layanan: <t t-esc="t.service_minutes"/> m
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openTicketForm(t.id)">
+                                                Detail
+                                            </button>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </t>
+
+                        <div t-else="" class="wsq-panel">
+                            <div class="wsq-panel-head">
+                                <h4><i class="fa fa-user-circle text-primary me-2"/>Antrian Aktif Saya</h4>
+                                <span class="badge bg-primary" t-esc="state.data.my_active.length"/>
+                            </div>
+
+                            <div t-if="!state.data.my_active.length" class="text-center text-muted py-4">
+                                Belum ada antrian aktif di meja Anda. Klik <strong>Panggil Berikutnya</strong> untuk memanggil customer.
+                            </div>
+
+                            <t t-foreach="state.data.my_active" t-as="t" t-key="t.id">
+                                <div t-att-class="'wsq-active-card ' + (t.queue_type === 'booking' ? 'is-booking' : '')">
+                                    <div class="wsq-active-top">
+                                        <div>
+                                            <span class="wsq-ticket-num" t-esc="t.name"/>
+                                            <span class="wsq-ticket-plate" t-esc="t.license_plate"/>
+                                        </div>
+                                        <div class="d-flex gap-1 flex-wrap">
+                                            <span t-att-class="'wsq-badge ' + (t.queue_type === 'booking' ? 'wsq-badge-booking' : 'wsq-badge-nonbooking')" t-esc="t.queue_type_label"/>
+                                            <span class="badge bg-warning" style="align-items: center; display: inline-flex;" t-esc="t.state_label"/>
+                                            <span t-if="t.is_new_customer" class="wsq-badge wsq-badge-new">NEW CUSTOMER</span>
+                                            <span t-if="t.customer_type === 'fleet'" class="wsq-badge wsq-badge-fleet">FLEET</span>
+                                            <span t-if="t.payment_status === 'paid'" class="wsq-badge wsq-badge-paid">LUNAS</span>
+                                            <span t-if="t.idms_sync_status !== 'synced'" class="wsq-badge wsq-badge-unverified">IDMS PENDING</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="wsq-info-grid">
+                                        <div><strong>Customer:</strong> <t t-esc="t.customer_name"/></div>
+                                        <div><strong>Telepon:</strong> <t t-esc="t.customer_phone"/></div>
+                                        <div><strong>Kendaraan:</strong> <t t-esc="t.vehicle_info"/></div>
+                                        <div><strong>PKB:</strong> <t t-esc="t.current_pkb_number || t.last_pkb_number || '-'"/></div>
+                                        <div t-if="t.reservation_no"><strong>Reservasi:</strong> <t t-esc="t.reservation_no"/></div>
+                                        <div t-if="t.counter_name"><strong>Meja:</strong> <t t-esc="t.counter_name"/></div>
+                                    </div>
+
+                                    <div class="wsq-btn-group">
+                                        <button t-if="t.state === 'called'" type="button" class="btn btn-sm btn-warning" t-att-disabled="state.busy" t-on-click="() => this.runAction('recall', t.id)">
+                                            <i class="fa fa-volume-up me-1"/> Panggil Ulang (<t t-esc="t.recall_count"/>)
+                                        </button>
+                                        <button t-if="t.state === 'called'" type="button" class="btn btn-sm btn-success" t-att-disabled="state.busy" t-on-click="() => this.runAction('start', t.id)">
+                                            <i class="fa fa-play me-1"/> Mulai Layani
+                                        </button>
+                                        <button t-if="t.state === 'called'" type="button" class="btn btn-sm btn-outline-danger" t-att-disabled="state.busy" t-on-click="() => this.runAction('absent', t.id)">
+                                            <i class="fa fa-user-times me-1"/> Tidak Hadir
+                                        </button>
+                                        <button t-if="t.state === 'in_progress'" type="button" class="btn btn-sm btn-primary" t-att-disabled="state.busy" t-on-click="() => this.runAction('finish', t.id)">
+                                            <i class="fa fa-check-circle me-1"/> Selesai (Finish)
+                                        </button>
+                                        <button t-if="t.state === 'finish'" type="button" class="btn btn-sm btn-success" t-att-disabled="state.busy" t-on-click="() => this.runAction('counter_call', t.id)">
+                                            <i class="fa fa-bell me-1"/> Counter Call (Kasir)
+                                        </button>
+                                        <button t-if="(t.state === 'finish' || t.state === 'in_progress') &amp;&amp; t.payment_status !== 'paid'" type="button" class="btn btn-sm btn-outline-success" t-att-disabled="state.busy" t-on-click="() => this.runAction('mark_paid', t.id)">
+                                            <i class="fa fa-qrcode me-1"/> Tandai Lunas &amp; QR
+                                        </button>
+                                        <a t-if="t.gate_pass_token" t-att-href="'/workshop_queue/gate_pass/' + t.gate_pass_token" target="_blank" class="btn btn-sm btn-warning">
+                                            <i class="fa fa-qrcode me-1"/> Lihat QR Gate Pass
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openTransferBox(t.id)">
+                                            <i class="fa fa-exchange me-1"/> Transfer SA
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" t-on-click="() => this.openTicketForm(t.id)">
+                                            <i class="fa fa-pencil me-1"/> Detail / Lengkapi Data
+                                        </button>
+                                        <button t-if="t.idms_sync_status !== 'synced'" type="button" class="btn btn-sm btn-danger" t-on-click="() => this.runAction('retry_idms', t.id)">
+                                            <i class="fa fa-cloud-upload me-1"/> Sync IDMS
+                                        </button>
+                                    </div>
+
+                                    <!-- Inline Transfer SA Box (E8) -->
+                                    <div t-if="state.transferTicketId === t.id" class="wsq-transfer-bar">
+                                        <select class="form-select form-select-sm" t-model="state.transferTargetSaId">
+                                            <option value="">-- Pilih SA Tujuan --</option>
+                                            <t t-foreach="otherSas" t-as="sa" t-key="sa.id">
+                                                <option t-att-value="sa.id">
+                                                    <t t-esc="sa.name"/> (<t t-esc="sa.counter_name"/>)
+                                                    <t t-if="sa.is_booking_only"> [Khusus Booking]</t>
+                                                </option>
+                                            </t>
+                                        </select>
+                                        <button type="button" class="btn btn-sm btn-primary" t-on-click="() => this.confirmTransfer(t.id)">
+                                            Kirim Transfer
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Daftar Tidak Hadir (E5: Bisa dipanggil ulang sampai jam tutup) -->
+                        <div class="wsq-panel" t-if="state.data.absent_list.length">
+                            <div class="wsq-panel-head">
+                                <h4><i class="fa fa-clock-o text-danger me-2"/>Tidak Hadir (Dapat Dipanggil Ulang s/d Jam Tutup)</h4>
+                                <span class="badge bg-danger" t-esc="state.data.absent_list.length"/>
+                            </div>
+                            <t t-foreach="state.data.absent_list" t-as="t" t-key="t.id">
+                                <div class="wsq-q-row absent">
+                                    <div>
+                                        <div class="wsq-q-num">
+                                            <t t-esc="t.name"/> &#8226; <t t-esc="t.license_plate"/>
+                                        </div>
+                                        <div class="wsq-q-sub">
+                                            <t t-esc="t.customer_name"/> | Tidak hadir: <t t-esc="t.absent_count"/>x | SA: <t t-esc="t.sa_name || '-'"/>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        <button t-if="!state.data.is_admin_monitor" type="button" class="btn btn-sm btn-warning" t-att-disabled="state.busy || !this.canCallTicket(t)" t-on-click="() => this.runAction('call', t.id)">
+                                            Panggil Ulang
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openTicketForm(t.id)">
+                                            Detail
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- Right: Waiting Queue (Booking on top, Non-Booking below) -->
+                    <div>
+                        <!-- Booking Waiting -->
+                        <div class="wsq-panel">
+                            <div class="wsq-panel-head">
+                                <h4><i class="fa fa-star text-warning me-2"/>Menunggu — BOOKING (Prioritas)</h4>
+                                <span class="badge bg-warning text-dark" t-esc="state.data.waiting_booking.length"/>
+                            </div>
+                            <div t-if="!state.data.waiting_booking.length" class="text-muted text-center py-3">
+                                Tidak ada antrian Booking yang menunggu.
+                            </div>
+                            <t t-foreach="state.data.waiting_booking" t-as="t" t-key="t.id">
+                                <div class="wsq-q-row booking">
+                                    <div>
+                                        <div class="wsq-q-num">
+                                            <t t-esc="t.name"/> &#8226; <t t-esc="t.license_plate"/>
+                                            <span t-if="t.customer_type === 'fleet'" class="wsq-badge wsq-badge-fleet ms-1">FLEET</span>
+                                        </div>
+                                        <div class="wsq-q-sub">
+                                            <t t-esc="t.customer_name"/> &#8226; <t t-esc="t.vehicle_info"/>
+                                            <t t-if="t.reservation_no"> (<t t-esc="t.reservation_no"/>)</t>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        <button t-if="!state.data.is_admin_monitor" type="button" class="btn btn-sm btn-warning" t-att-disabled="state.busy || !this.canCallTicket(t)" t-on-click="() => this.runAction('call', t.id)">
+                                            <i class="fa fa-bullhorn me-1"/> Panggil
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openTicketForm(t.id)">
+                                            Detail
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <!-- Non-Booking Waiting -->
+                        <div class="wsq-panel">
+                            <div class="wsq-panel-head">
+                                <h4><i class="fa fa-car text-info me-2"/>Menunggu — NON-BOOKING</h4>
+                                <span class="badge bg-info text-dark" t-esc="state.data.waiting_non_booking.length"/>
+                            </div>
+                            <div t-if="!state.data.waiting_non_booking.length" class="text-muted text-center py-3">
+                                Tidak ada antrian Non-Booking yang menunggu.
+                            </div>
+                            <t t-foreach="state.data.waiting_non_booking" t-as="t" t-key="t.id">
+                                <div class="wsq-q-row">
+                                    <div>
+                                        <div class="wsq-q-num">
+                                            <t t-esc="t.name"/> &#8226; <t t-esc="t.license_plate"/>
+                                            <span t-if="t.is_new_customer" class="wsq-badge wsq-badge-new ms-1">BARU</span>
+                                            <span t-if="t.customer_type === 'fleet'" class="wsq-badge wsq-badge-fleet ms-1">FLEET</span>
+                                            <span t-if="t.idms_sync_status !== 'synced'" class="wsq-badge wsq-badge-unverified ms-1">BELUM VERIF</span>
+                                        </div>
+                                        <div class="wsq-q-sub">
+                                            <t t-esc="t.customer_name"/> &#8226; <t t-esc="t.vehicle_info"/>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-1">
+                                        <button t-if="!state.data.is_admin_monitor"
+                                                type="button"
+                                                class="btn btn-sm btn-primary"
+                                                t-att-disabled="state.busy || !this.canCallTicket(t)"
+                                                t-att-title="!this.canCallTicket(t) ? 'SA Khusus Booking hanya dapat memanggil Booking' : 'Panggil antrian ini'"
+                                                t-on-click="() => this.runAction('call', t.id)">
+                                            <i class="fa fa-bullhorn me-1"/> Panggil
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.openTicketForm(t.id)">
+                                            Detail
+                                        </button>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>
